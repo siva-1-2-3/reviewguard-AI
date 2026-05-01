@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<header>🔍 ReviewGuard AI</header>
+
+<div class="container">
+
+<div class="card">
+<h3>📝 Text Analysis</h3>
+<textarea id="review" placeholder="Enter review"></textarea>
+<button onclick="analyze()">Check</button>
+<p id="result"></p>
+</div>
+
+<div class="card">
+<h3>🌐 URL Analysis</h3>
+<input id="url" placeholder="Enter URL">
+<button onclick="analyzeURL()">Analyze</button>
+<div id="output"></div>
+</div>
+
+</div>
+
+<script>
+function analyze(){
+    let review = document.getElementById("review").value;
+
+    fetch('/predict',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({review})
+    })
+    .then(res=>res.json())
+    .then(data=>{
+        document.getElementById("result").innerHTML =
+            data.result + " ⭐ " + data.rating;
+    });
+}
+
+function analyzeURL(){
+    fetch('/analyze_url',{method:'POST'})
+    .then(res=>res.json())
+    .then(data=>{
+        let html = `<h3 class="title">📊 Analysis</h3>`;
+
+        data.reviews.forEach(r=>{
+            let cls = r.label === "Real" ? "real-card" : "fake-card";
+
+            html += `
+            <div class="review-card ${cls}">
+                <p>${r.text}</p>
+                <div class="review-footer">
+                    <span class="badge">${r.label}</span>
+                    <span>⭐ ${r.rating}</span>
+                </div>
+            </div>`;
+        });
+
+        html += `
+        <div class="summary-box">
+            <h3>${data.status}</h3>
+            <p>⭐ Avg Rating: ${data.avg_rating}</p>
+            <p>✔ ${data.real} | ❌ ${data.fake}</p>
+        </div>`;
+
+        document.getElementById("output").innerHTML = html;
+    });
+}
+</script>
+
+</body>
+</html>
